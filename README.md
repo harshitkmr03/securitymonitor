@@ -1,4 +1,4 @@
-# 🛡️ Secure Access Log & Threat Analyzer (SALTA)
+# 🛡️ Secure Authentication & Threat Detection System
 
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.5-brightgreen)](https://spring.io/projects/spring-boot)
 [![Spring Security](https://img.shields.io/badge/Spring%20Security-6.x-blue)](https://spring.io/projects/spring-security)
