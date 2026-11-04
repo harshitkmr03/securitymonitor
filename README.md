@@ -85,7 +85,7 @@ graph TD
 1.  **Registration:** User signs up; password is encrypted using **BCrypt**.
 2.  **Authentication:** User logs in; system generates a stateless JWT token.
 3.  **Authorization:** Every request is intercepted by `JwtFilter` to verify the token signature and expiration.
-4.  **Threat Detection:** After 5 failed login attempts, the database trigger automatically locks the account and creates a `ThreatAlert`.
+4.  **Threat Detection:** After 3 failed login attempts, the database trigger automatically locks the account and creates a `ThreatAlert`.
 
 ---
 
