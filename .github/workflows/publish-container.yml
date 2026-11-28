@@ -1,6 +1,15 @@
 name: Publish SecurityMonitor image
 
 on:
+  push:
+    branches:
+      - master
+    paths:
+      - "pom.xml"
+      - "src/**"
+      - "Dockerfile"
+      - ".dockerignore"
+      - ".github/workflows/publish-container.yml"
   workflow_dispatch:
 
 permissions:
