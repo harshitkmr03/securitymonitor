@@ -62,12 +62,12 @@ graph TD
    ```
 
 2. **Configure Database**
-   Update `src/main/resources/application.properties` with your PostgreSQL credentials:
-   ```properties
-   spring.datasource.url=jdbc:postgresql://localhost:5432/security_monitoring_db
-   spring.datasource.username=your_username
-   spring.datasource.password=your_password
-   jwt.secret=your_super_secret_key_64_chars_long
+   Set the database and JWT environment variables in your shell; do not commit credentials:
+   ```powershell
+   $env:SPRING_DATASOURCE_URL = "jdbc:postgresql://localhost:5432/security_monitoring_db"
+   $env:SPRING_DATASOURCE_USERNAME = "<database-user>"
+   $env:SPRING_DATASOURCE_PASSWORD = "<database-password>"
+   $env:JWT_SECRET = "<random-secret-at-least-32-bytes-long>"
    ```
 
 3. **Run the Application**
@@ -104,6 +104,27 @@ src/main/java/com/harshit/securitymonitor
 ```
 
 ---
+
+## Docker image
+
+The GitHub Actions workflow publishes `ghcr.io/harshitkmr03/securitymonitor:latest`. Pull it into Docker Desktop with:
+
+```powershell
+docker pull ghcr.io/harshitkmr03/securitymonitor:latest
+```
+
+The container requires an external PostgreSQL database and a `JWT_SECRET` of at least 32 bytes. For a database running on the Windows host, start the container with:
+
+```powershell
+docker run --rm -p 8080:8080 `
+  -e SPRING_DATASOURCE_URL="jdbc:postgresql://host.docker.internal:5432/security_monitoring_db" `
+  -e SPRING_DATASOURCE_USERNAME="<database-user>" `
+  -e SPRING_DATASOURCE_PASSWORD="<database-password>" `
+  -e JWT_SECRET="<at-least-32-character-secret>" `
+  ghcr.io/harshitkmr03/securitymonitor:latest
+```
+
+The container image deliberately excludes `src/main/resources/application.properties`; provide configuration at run time instead. In GitHub, run **Actions → Publish SecurityMonitor image → Run workflow** to publish an updated image.
 
 ## 📄 License
 
