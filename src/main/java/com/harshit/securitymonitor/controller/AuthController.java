@@ -45,29 +45,8 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request,
                                    HttpServletRequest httpServletRequest) {
-
-        String ip = httpServletRequest.getRemoteAddr();
-
-        try {
-            String token = userService.login(
-                    request.getUsername(),
-                    request.getPassword(),
-                    ip
-            );
-
-            if (token != null) {
-                return ResponseEntity.ok(Map.of(
-                        "token", token,
-                        "message", "Login successful"
-                ));
-            } else {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                        .body(Map.of("error", "Invalid username or password"));
-            }
-
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", e.getMessage()));
-        }
+        String token = userService.login(request.getUsername(), request.getPassword(),
+                httpServletRequest.getRemoteAddr());
+        return ResponseEntity.ok(Map.of("token", token, "message", "Login successful"));
     }
 }

@@ -4,11 +4,13 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import io.jsonwebtoken.JwtException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.security.Key;
 import java.util.Date;
+import java.nio.charset.StandardCharsets;
 
 @Component
 public class JwtUtil {
@@ -20,19 +22,20 @@ public class JwtUtil {
 
     @jakarta.annotation.PostConstruct
     public void init() {
-        this.key = Keys.hmacShaKeyFor(secret.getBytes());
+        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
-    // 1 hour expiration
-    private static final long EXPIRATION_TIME = 1000 * 60 * 60;
+    @Value("${jwt.expiration-ms:3600000}")
+    private long expirationTime;
 
     // GENERATE TOKEN
-    public String generateToken(String username) {
+    public String generateToken(String username, String role) {
 
         return Jwts.builder()
                 .setSubject(username)
+                .claim("role", role)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
+                .setExpiration(new Date(System.currentTimeMillis() + expirationTime))
                 .signWith(key, SignatureAlgorithm.HS256)
                 .compact();
     }
@@ -42,6 +45,11 @@ public class JwtUtil {
 
         Claims claims = parseToken(token);
         return claims != null ? claims.getSubject() : null;
+    }
+
+    public String extractRole(String token) {
+        Claims claims = parseToken(token);
+        return claims != null ? claims.get("role", String.class) : null;
     }
 
     // VALIDATE TOKEN (NEW METHOD)
@@ -60,7 +68,7 @@ public class JwtUtil {
                     .parseClaimsJws(token)
                     .getBody();
 
-        } catch (Exception e) {
+        } catch (JwtException | IllegalArgumentException e) {
             return null;
         }
     }
