@@ -105,6 +105,10 @@ src/main/java/com/harshit/securitymonitor
 
 ---
 
+## GitHub Actions
+
+The **SecurityMonitor CI** workflow runs Maven tests and packages the app on pushes and pull requests to `main` or `master`. Start it manually from **Actions → SecurityMonitor CI → Run workflow**.
+
 ## Docker image
 
 The GitHub Actions workflow publishes `ghcr.io/harshitkmr03/securitymonitor:latest`. Pull it into Docker Desktop with:
