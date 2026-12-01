@@ -9,6 +9,8 @@
 
 **Security Monitor** (**Secure Access Log & Threat Analyzer — SALTA**) is a full-stack security monitoring application built with **Spring Boot 3**, **Spring Security 6**, **PostgreSQL**, and an embedded **web operations dashboard**. It provides stateless JWT authentication, role-based access control, audit logging, configurable brute-force lockout, threat triage, and 24-hour login analytics.
 
+**Live Demo:** [Open the Security Monitor dashboard](https://securitymonitor-cud4.onrender.com/) · [Health status](https://securitymonitor-cud4.onrender.com/actuator/health)
+
 ---
 
 ## 🚀 Key Features
