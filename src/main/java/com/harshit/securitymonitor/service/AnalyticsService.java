@@ -24,10 +24,13 @@ public class AnalyticsService {
     }
 
     public Map<String, Object> getSummary() {
-        Object[] counts = accessLogRepository.countRecentLogins();
-        long successes = ((Number) counts[0]).longValue();
-        long failures = ((Number) counts[1]).longValue();
-        long blocked = ((Number) counts[2]).longValue();
+        Object[] rawCounts = accessLogRepository.countRecentLogins();
+        Object[] counts = (rawCounts != null && rawCounts.length > 0 && rawCounts[0] instanceof Object[] nested)
+                ? nested
+                : rawCounts;
+        long successes = counts != null && counts.length > 0 && counts[0] != null ? ((Number) counts[0]).longValue() : 0L;
+        long failures = counts != null && counts.length > 1 && counts[1] != null ? ((Number) counts[1]).longValue() : 0L;
+        long blocked = counts != null && counts.length > 2 && counts[2] != null ? ((Number) counts[2]).longValue() : 0L;
 
         List<Map<String, Object>> timeline = accessLogRepository.findHourlyLoginCounts().stream()
                 .map(row -> Map.<String, Object>of(

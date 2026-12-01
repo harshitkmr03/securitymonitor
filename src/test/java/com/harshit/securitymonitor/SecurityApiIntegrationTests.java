@@ -193,6 +193,24 @@ class SecurityApiIntegrationTests {
                 .andExpect(jsonPath("$.isLocked").value(false));
     }
 
+    @Test
+    void publicUiAndSwaggerEndpointsAreAccessibleWithoutAuth() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().is3xxRedirection());
+        mockMvc.perform(get("/index.html"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/styles.css"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/app.js"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/swagger-ui.html"))
+                .andExpect(status().is3xxRedirection());
+        mockMvc.perform(get("/swagger-ui/index.html"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk());
+    }
+
     private User saveUser(String username, Role role) {
         User entity = new User();
         entity.setUsername(username);

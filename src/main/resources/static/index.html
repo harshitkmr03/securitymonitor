@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Monitor</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">SM</div>
+        <div>
+          <strong>Security Monitor</strong>
+          <span>Threat intelligence</span>
+        </div>
+      </div>
+      <nav id="mainNav" class="nav">
+        <button class="nav-item active" data-view="overview">Overview</button>
+        <button class="nav-item" data-view="logs">Access Logs</button>
+        <button class="nav-item admin-only" data-view="threats">Threat Alerts</button>
+        <button class="nav-item admin-only" data-view="users">Users</button>
+      </nav>
+      <button id="logoutButton" class="logout">Sign out</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">SECURITY OPERATIONS</p>
+          <h1 id="pageTitle">Overview</h1>
+        </div>
+        <div class="user-chip">
+          <span id="username">Guest</span>
+          <span id="roleBadge" class="role-badge">-</span>
+        </div>
+      </header>
+
+      <section id="authView" class="auth-view">
+        <div class="auth-card">
+          <div class="auth-intro">
+            <div class="brand-mark large">SM</div>
+            <h2>Welcome back</h2>
+            <p>Sign in to monitor access activity and security threats.</p>
+          </div>
+          <form id="loginForm" class="auth-form">
+            <label>Username<input id="loginUsername" name="username" autocomplete="username" required></label>
+            <label>Password<input id="loginPassword" name="password" type="password" autocomplete="current-password" required></label>
+            <button class="primary" type="submit">Sign in</button>
+          </form>
+          <form id="registerForm" class="auth-form hidden">
+            <label>Username<input id="registerUsername" name="username" autocomplete="username" minlength="3" required></label>
+            <label>Password<input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="6" required></label>
+            <button class="primary" type="submit">Create account</button>
+          </form>
+          <button id="authToggle" class="text-button" type="button">Create a new account</button>
+          <p id="authMessage" class="message"></p>
+        </div>
+      </section>
+
+      <section id="dashboardView" class="dashboard hidden">
+        <div id="overviewView" class="view-panel">
+          <div id="statGrid" class="stat-grid"></div>
+          <div class="panel-grid">
+            <article class="panel wide">
+              <div class="panel-heading"><h3>Login activity</h3><span>Recent 24 hours</span></div>
+              <div id="timeline" class="timeline"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-heading"><h3>Top offending IPs</h3></div>
+              <div id="offendingIps" class="ip-list"></div>
+            </article>
+          </div>
+        </div>
+
+        <div id="logsView" class="view-panel hidden">
+          <article class="panel full">
+            <div class="panel-heading"><h3>Access logs</h3></div>
+            <div class="table-wrap"><table><thead><tr><th>Time</th><th>User ID</th><th>IP Address</th><th>Status</th></tr></thead><tbody id="logsTable"></tbody></table></div>
+          </article>
+        </div>
+
+        <div id="threatsView" class="view-panel hidden">
+          <article class="panel full">
+            <div class="panel-heading"><h3>Threat alerts</h3></div>
+            <div class="table-wrap"><table><thead><tr><th>ID</th><th>Reason</th><th>Severity</th><th>Status</th><th>Action</th></tr></thead><tbody id="threatsTable"></tbody></table></div>
+          </article>
+        </div>
+
+        <div id="usersView" class="view-panel hidden">
+          <article class="panel full">
+            <div class="panel-heading"><h3>User accounts</h3></div>
+            <div class="table-wrap"><table><thead><tr><th>ID</th><th>Username</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody id="usersTable"></tbody></table></div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
