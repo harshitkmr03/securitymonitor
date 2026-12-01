@@ -149,7 +149,7 @@ The repository includes a Render Blueprint ([`render.yaml`](render.yaml)) for de
 2. Sign in to [Render](https://dashboard.render.com/blueprints), create a Blueprint, and connect this GitHub repository.
 3. During initial setup, provide a strong, unique `APP_ADMIN_USERNAME` and `APP_ADMIN_PASSWORD`. Render generates the JWT secret and database credentials.
 4. Deploy the Blueprint. Render will provide an `onrender.com` URL; the configured custom domain is `https://securitymonitor.harshitkumar.in`.
-5. To activate the custom domain, add the DNS records Render displays to your domain provider and verify the domain in Render. HTTPS is provisioned automatically after verification.
+5. To activate the custom domain in GoDaddy, open **Domain Portfolio → DNS** for `harshitkumar.in` and add a `CNAME` record with **Name/Host** `securitymonitor` and **Value/Points to** the `onrender.com` hostname shown for the deployed Render service. Remove any conflicting DNS record for the `securitymonitor` host, then verify the domain in Render. HTTPS is provisioned automatically after verification. Leave the root (`@`) and mail records unchanged.
 
 **Free-tier note:** This configuration is intended for a public demo, not production. Render may spin down the web service after 15 minutes without traffic, so the first request can take about a minute to wake it. The free PostgreSQL database expires 30 days after creation; upgrade it before expiry to retain the data. See [Render's free-instance limits](https://render.com/docs/free).
 
