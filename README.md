@@ -33,6 +33,7 @@
 - Made the dashboard assets (`/index.html`, `/styles.css`, `/app.js`) and Swagger UI publicly accessible while keeping all protected APIs secured by JWT and RBAC.
 - Improved 24-hour analytics compatibility for H2 integration tests and PostgreSQL result mappings.
 - Added integration coverage for public dashboard and Swagger endpoints.
+- Added a Render Blueprint for a public demo deployment with managed PostgreSQL and a custom-domain configuration.
 
 ---
 
@@ -140,12 +141,28 @@ docker run --rm -p 8080:8080 \
 
 ---
 
+## ☁️ Public Demo on Render
+
+The repository includes a Render Blueprint ([`render.yaml`](render.yaml)) for deploying the app and PostgreSQL database together.
+
+1. Push or merge the Blueprint to the `master` branch.
+2. Sign in to [Render](https://dashboard.render.com/blueprints), create a Blueprint, and connect this GitHub repository.
+3. During initial setup, provide a strong, unique `APP_ADMIN_USERNAME` and `APP_ADMIN_PASSWORD`. Render generates the JWT secret and database credentials.
+4. Deploy the Blueprint. Render will provide an `onrender.com` URL; the configured custom domain is `https://securitymonitor.harshitkumar.in`.
+5. To activate the custom domain, add the DNS records Render displays to your domain provider and verify the domain in Render. HTTPS is provisioned automatically after verification.
+
+**Free-tier note:** This configuration is intended for a public demo, not production. Render may spin down the web service after 15 minutes without traffic, so the first request can take about a minute to wake it. The free PostgreSQL database expires 30 days after creation; upgrade it before expiry to retain the data. See [Render's free-instance limits](https://render.com/docs/free).
+
+---
+
 ## ⚙️ Environment Variables
 
 | Variable | Default | Description |
 | :--- | :--- | :--- |
 | `SERVER_PORT` | `8080` | HTTP port for the Spring Boot server |
+| `PORT` | *(platform-provided)* | Overrides `SERVER_PORT` when set by a hosting platform |
 | `DB_URL` | `jdbc:postgresql://localhost:5432/security_monitoring_db` | PostgreSQL JDBC URL |
+| `DATABASE_URL` | *(unset)* | PostgreSQL connection URI fallback (used by the Render Blueprint when `DB_URL` is unset) |
 | `DB_USERNAME` | `postgres` | Database username |
 | `DB_PASSWORD` | `postgres` | Database password |
 | `JWT_SECRET` | Dev fallback in `application.properties` | HMAC signing secret (32+ bytes recommended in production) |
