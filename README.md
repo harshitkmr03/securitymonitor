@@ -162,7 +162,7 @@ The repository includes a Render Blueprint ([`render.yaml`](render.yaml)) for de
 | `SERVER_PORT` | `8080` | HTTP port for the Spring Boot server |
 | `PORT` | *(platform-provided)* | Overrides `SERVER_PORT` when set by a hosting platform |
 | `DB_URL` | `jdbc:postgresql://localhost:5432/security_monitoring_db` | PostgreSQL JDBC URL |
-| `DATABASE_URL` | *(unset)* | PostgreSQL connection URI fallback (used by the Render Blueprint when `DB_URL` is unset) |
+| `DATABASE_URL` | *(unset)* | PostgreSQL connection URI used by Render; converted to a JDBC URL at startup when `DB_URL` is unset |
 | `DB_USERNAME` | `postgres` | Database username |
 | `DB_PASSWORD` | `postgres` | Database password |
 | `JWT_SECRET` | Dev fallback in `application.properties` | HMAC signing secret (32+ bytes recommended in production) |
