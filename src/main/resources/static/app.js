@@ -56,6 +56,20 @@ async function api(path, options = {}) {
   return data;
 }
 
+document.querySelectorAll("[data-visibility-toggle]").forEach(button => {
+  button.addEventListener("click", () => {
+    const input = document.getElementById(button.getAttribute("aria-controls"));
+    const isVisible = input.type === "password";
+    input.type = isVisible ? "text" : "password";
+    const fieldName = input.name === "username" ? "username" : "password";
+    const action = isVisible ? "Hide" : "Show";
+    const label = `${action} ${fieldName}`;
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.classList.toggle("is-hidden", !isVisible);
+  });
+});
+
 loginForm.addEventListener("submit", async event => {
   event.preventEvent?.();
   event.preventDefault();

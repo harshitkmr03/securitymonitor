@@ -45,13 +45,61 @@
             <p>Sign in to monitor access activity and security threats.</p>
           </div>
           <form id="loginForm" class="auth-form">
-            <label>Username<input id="loginUsername" name="username" autocomplete="username" required></label>
-            <label>Password<input id="loginPassword" name="password" type="password" autocomplete="current-password" required></label>
+            <div class="credential-group">
+              <label for="loginUsername">Username</label>
+              <div class="credential-field">
+                <input id="loginUsername" name="username" autocomplete="username" required>
+                <button class="visibility-toggle" type="button" data-visibility-toggle aria-controls="loginUsername" aria-label="Hide username" title="Hide username">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M2.25 12s3.55-6.75 9.75-6.75S21.75 12 21.75 12s-3.55 6.75-9.75 6.75S2.25 12 2.25 12Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path class="visibility-slash" d="m3 3 18 18"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="credential-group">
+              <label for="loginPassword">Password</label>
+              <div class="credential-field">
+                <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+                <button class="visibility-toggle is-hidden" type="button" data-visibility-toggle aria-controls="loginPassword" aria-label="Show password" title="Show password">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M2.25 12s3.55-6.75 9.75-6.75S21.75 12 21.75 12s-3.55 6.75-9.75 6.75S2.25 12 2.25 12Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path class="visibility-slash" d="m3 3 18 18"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
             <button class="primary" type="submit">Sign in</button>
           </form>
           <form id="registerForm" class="auth-form hidden">
-            <label>Username<input id="registerUsername" name="username" autocomplete="username" minlength="3" required></label>
-            <label>Password<input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="6" required></label>
+            <div class="credential-group">
+              <label for="registerUsername">Username</label>
+              <div class="credential-field">
+                <input id="registerUsername" name="username" autocomplete="username" minlength="3" required>
+                <button class="visibility-toggle" type="button" data-visibility-toggle aria-controls="registerUsername" aria-label="Hide username" title="Hide username">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M2.25 12s3.55-6.75 9.75-6.75S21.75 12 21.75 12s-3.55 6.75-9.75 6.75S2.25 12 2.25 12Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path class="visibility-slash" d="m3 3 18 18"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="credential-group">
+              <label for="registerPassword">Password</label>
+              <div class="credential-field">
+                <input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="6" required>
+                <button class="visibility-toggle is-hidden" type="button" data-visibility-toggle aria-controls="registerPassword" aria-label="Show password" title="Show password">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M2.25 12s3.55-6.75 9.75-6.75S21.75 12 21.75 12s-3.55 6.75-9.75 6.75S2.25 12 2.25 12Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path class="visibility-slash" d="m3 3 18 18"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
             <button class="primary" type="submit">Create account</button>
           </form>
           <button id="authToggle" class="text-button" type="button">Create a new account</button>

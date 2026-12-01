@@ -31,6 +31,7 @@
 **December 2026**
 
 - Added a complete embedded web operations dashboard at `/`, including sign-in and registration, role-aware navigation, access-log views, threat triage, and account unlock controls.
+- Added visibility toggles for usernames and passwords on both sign-in and registration forms.
 - Added 24-hour login analytics to the dashboard with total, successful, failed, and blocked counts, hourly activity, and top offending IPs.
 - Made the dashboard assets (`/index.html`, `/styles.css`, `/app.js`) and Swagger UI publicly accessible while keeping all protected APIs secured by JWT and RBAC.
 - Improved 24-hour analytics compatibility for H2 integration tests and PostgreSQL result mappings.
