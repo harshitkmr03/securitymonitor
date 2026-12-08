@@ -30,8 +30,9 @@ public class User {
     @Column(name = "is_locked")
     private Boolean isLocked = false;
 
-    // Explicit default constructor (safe for JPA + Swagger)
+    @Column(name = "token_version", nullable = false)
+    @JsonIgnore
+    private Integer tokenVersion = 0;
+
     public User() {}
-
-
 }

@@ -22,7 +22,10 @@
         <button class="nav-item admin-only" data-view="threats">Threat Alerts</button>
         <button class="nav-item admin-only" data-view="users">Users</button>
       </nav>
-      <button id="logoutButton" class="logout">Sign out</button>
+      <div class="sidebar-footer">
+        <a class="doc-link" href="/swagger-ui.html" target="_blank" rel="noopener">API Docs (Swagger)</a>
+        <button id="logoutButton" class="logout">Sign out</button>
+      </div>
     </aside>
 
     <main class="main">
@@ -31,9 +34,12 @@
           <p class="eyebrow">SECURITY OPERATIONS</p>
           <h1 id="pageTitle">Overview</h1>
         </div>
-        <div class="user-chip">
-          <span id="username">Guest</span>
-          <span id="roleBadge" class="role-badge">-</span>
+        <div class="topbar-right">
+          <span id="streamStatus" class="stream-pill hidden">SSE: Offline</span>
+          <div class="user-chip">
+            <span id="username">Guest</span>
+            <span id="roleBadge" class="role-badge">-</span>
+          </div>
         </div>
       </header>
 
@@ -42,7 +48,7 @@
           <div class="auth-intro">
             <div class="brand-mark large">SM</div>
             <h2>Welcome back</h2>
-            <p>Sign in to monitor access activity and security threats.</p>
+            <p>Sign in to monitor access activity, brute-force lockouts, and security threats.</p>
           </div>
           <form id="loginForm" class="auth-form">
             <div class="credential-group">
@@ -103,6 +109,13 @@
             <button class="primary" type="submit">Create account</button>
           </form>
           <button id="authToggle" class="text-button" type="button">Create a new account</button>
+          <div id="demoBox" class="demo-box hidden">
+            <p class="demo-title">Interactive Live Demo</p>
+            <div class="demo-actions">
+              <button id="demoAdminBtn" class="secondary-button" type="button">Try Demo Admin</button>
+              <button id="demoUserBtn" class="secondary-button" type="button">Try Demo User</button>
+            </div>
+          </div>
           <p id="authMessage" class="message"></p>
         </div>
       </section>
@@ -112,34 +125,84 @@
           <div id="statGrid" class="stat-grid"></div>
           <div class="panel-grid">
             <article class="panel wide">
-              <div class="panel-heading"><h3>Login activity</h3><span>Recent 24 hours</span></div>
+              <div class="panel-heading">
+                <h3>Login activity</h3>
+                <div class="legend">
+                  <span><i class="dot success"></i>Success</span>
+                  <span><i class="dot failed"></i>Failed</span>
+                  <span><i class="dot blocked"></i>Blocked</span>
+                </div>
+              </div>
               <div id="timeline" class="timeline"></div>
             </article>
             <article class="panel">
-              <div class="panel-heading"><h3>Top offending IPs</h3></div>
+              <div class="panel-heading"><h3>Top offending IPs</h3><span>Last 24h</span></div>
               <div id="offendingIps" class="ip-list"></div>
             </article>
           </div>
+          <article id="liveFeedPanel" class="panel full admin-only spaced-top">
+            <div class="panel-heading">
+              <h3>Live security event stream</h3>
+              <span>Real-time SSE</span>
+            </div>
+            <div id="liveFeed" class="live-feed"><p class="muted-note">Waiting for live authentication events...</p></div>
+          </article>
         </div>
 
         <div id="logsView" class="view-panel hidden">
           <article class="panel full">
-            <div class="panel-heading"><h3>Access logs</h3></div>
-            <div class="table-wrap"><table><thead><tr><th>Time</th><th>User ID</th><th>IP Address</th><th>Status</th></tr></thead><tbody id="logsTable"></tbody></table></div>
+            <div class="panel-heading">
+              <h3>Access logs</h3>
+              <button id="exportCsvBtn" class="action-button admin-only" type="button">Export CSV</button>
+            </div>
+            <form id="logFilterForm" class="filter-bar">
+              <select id="filterStatus" aria-label="Status">
+                <option value="">All statuses</option>
+                <option value="SUCCESS">SUCCESS</option>
+                <option value="FAILED">FAILED</option>
+                <option value="FAILED_USER_NOT_FOUND">FAILED_USER_NOT_FOUND</option>
+                <option value="BLOCKED_ATTEMPT">BLOCKED_ATTEMPT</option>
+                <option value="ACCOUNT_LOCKED_BY_SYSTEM">ACCOUNT_LOCKED_BY_SYSTEM</option>
+              </select>
+              <input id="filterIp" type="text" placeholder="Filter by IP (e.g. 198.51.100.77)">
+              <input id="filterUserId" class="admin-only" type="number" min="1" placeholder="User ID">
+              <button class="action-button" type="submit">Apply</button>
+              <button id="resetLogFilters" class="action-button" type="button">Reset</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Time</th><th>User ID</th><th>IP Address</th><th>Status</th></tr></thead>
+                <tbody id="logsTable"></tbody>
+              </table>
+            </div>
+            <div id="logsPagination" class="pagination"></div>
           </article>
         </div>
 
         <div id="threatsView" class="view-panel hidden">
           <article class="panel full">
-            <div class="panel-heading"><h3>Threat alerts</h3></div>
-            <div class="table-wrap"><table><thead><tr><th>ID</th><th>Reason</th><th>Severity</th><th>Status</th><th>Action</th></tr></thead><tbody id="threatsTable"></tbody></table></div>
+            <div class="panel-heading"><h3>Threat alerts</h3><span>Triage &amp; Incident Summary</span></div>
+            <div id="threatSummaryBox" class="summary-box hidden"></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>User / IP</th><th>Reason</th><th>Severity</th><th>Status</th><th>Notes &amp; Actions</th></tr></thead>
+                <tbody id="threatsTable"></tbody>
+              </table>
+            </div>
+            <div id="threatsPagination" class="pagination"></div>
           </article>
         </div>
 
         <div id="usersView" class="view-panel hidden">
           <article class="panel full">
-            <div class="panel-heading"><h3>User accounts</h3></div>
-            <div class="table-wrap"><table><thead><tr><th>ID</th><th>Username</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody id="usersTable"></tbody></table></div>
+            <div class="panel-heading"><h3>User accounts</h3><span>Lockout &amp; Session Control</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Username</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="usersTable"></tbody>
+              </table>
+            </div>
+            <div id="usersPagination" class="pagination"></div>
           </article>
         </div>
       </section>

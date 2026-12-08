@@ -24,7 +24,8 @@ public class AnalyticsService {
     }
 
     public Map<String, Object> getSummary() {
-        Object[] rawCounts = accessLogRepository.countRecentLogins();
+        LocalDateTime since = LocalDateTime.now().minusHours(24);
+        Object[] rawCounts = accessLogRepository.countRecentLogins(since);
         Object[] counts = (rawCounts != null && rawCounts.length > 0 && rawCounts[0] instanceof Object[] nested)
                 ? nested
                 : rawCounts;
@@ -32,14 +33,14 @@ public class AnalyticsService {
         long failures = counts != null && counts.length > 1 && counts[1] != null ? ((Number) counts[1]).longValue() : 0L;
         long blocked = counts != null && counts.length > 2 && counts[2] != null ? ((Number) counts[2]).longValue() : 0L;
 
-        List<Map<String, Object>> timeline = accessLogRepository.findHourlyLoginCounts().stream()
+        List<Map<String, Object>> timeline = accessLogRepository.findHourlyLoginCounts(since).stream()
                 .map(row -> Map.<String, Object>of(
                         "bucket", toLocalDateTime(row[0]),
                         "successCount", ((Number) row[1]).longValue(),
                         "failedCount", ((Number) row[2]).longValue(),
                         "blockedCount", ((Number) row[3]).longValue()))
                 .toList();
-        List<Map<String, Object>> topOffendingIps = accessLogRepository.findTopOffendingIps().stream()
+        List<Map<String, Object>> topOffendingIps = accessLogRepository.findTopOffendingIps(since).stream()
                 .map(row -> Map.<String, Object>of(
                         "ipAddress", row[0],
                         "attempts", ((Number) row[1]).longValue()))

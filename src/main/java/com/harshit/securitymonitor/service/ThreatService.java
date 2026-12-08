@@ -2,28 +2,36 @@ package com.harshit.securitymonitor.service;
 
 import com.harshit.securitymonitor.controller.ThreatController.ThreatUpdateRequest;
 import com.harshit.securitymonitor.entity.ThreatAlert;
+import com.harshit.securitymonitor.event.SecurityEvents.ThreatAlertUpdatedEvent;
 import com.harshit.securitymonitor.repository.ThreatAlertRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.lang.NonNull;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.time.LocalDateTime;
 
 @Service
 public class ThreatService {
 
     private final ThreatAlertRepository threatAlertRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public ThreatService(ThreatAlertRepository threatAlertRepository) {
+    public ThreatService(ThreatAlertRepository threatAlertRepository,
+                         ApplicationEventPublisher eventPublisher) {
         this.threatAlertRepository = threatAlertRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     public Page<ThreatAlert> getThreats(@NonNull Pageable pageable) {
         return threatAlertRepository.findAllByOrderByCreatedAtDesc(pageable);
     }
 
+    @Transactional
     public ThreatAlert updateThreat(@NonNull Integer id, ThreatUpdateRequest request, String resolvedBy) {
         if (request.status() == null && request.severity() == null && request.resolutionNotes() == null) {
             throw new IllegalArgumentException("At least one of status, severity, or resolutionNotes is required");
@@ -47,6 +55,8 @@ public class ThreatService {
         if (request.resolutionNotes() != null) {
             alert.setResolutionNotes(request.resolutionNotes());
         }
-        return threatAlertRepository.save(alert);
+        ThreatAlert saved = threatAlertRepository.save(alert);
+        eventPublisher.publishEvent(new ThreatAlertUpdatedEvent(saved));
+        return saved;
     }
 }

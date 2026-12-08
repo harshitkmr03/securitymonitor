@@ -29,6 +29,10 @@ services:
         sync: false
       - key: APP_ADMIN_PASSWORD
         sync: false
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: APP_DEMO_SEED
+        value: "true"
 
 databases:
   - name: securitymonitor-db

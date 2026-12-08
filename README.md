@@ -15,12 +15,11 @@
 
 ## 🚀 Key Features
 
-*   **Built-in Web Dashboard (`/`):** Embedded static web UI (`index.html`, `styles.css`, `app.js`) with sign-in/registration, role-aware navigation, 24-hour login activity chart, top offending IPs, access log table, threat alert resolution, and user unlock actions.
-*   **Stateless JWT Authentication & RBAC:** BCrypt password hashing and HMAC-SHA256 JWT tokens carrying role claims (`USER`, `ADMIN`) with method-level `@PreAuthorize` enforcement and optional startup admin bootstrapping.
-*   **Sliding-Window Brute-Force Mitigation:** Application-level detection locks an account and creates a `HIGH`-severity `ThreatAlert` after 3 failed login attempts within 5 minutes (configurable via environment variables).
-*   **Comprehensive Audit Trail:** Records `SUCCESS`, `FAILED`, `FAILED_USER_NOT_FOUND`, `BLOCKED_ATTEMPT`, and `ACCOUNT_LOCKED_BY_SYSTEM` events with timestamps and client IP addresses, queryable with pagination and filters.
-*   **Threat Triage & Account Recovery:** Admin endpoints to review alerts, update status (`OPEN`, `INVESTIGATING`, `RESOLVED`, `FALSE_POSITIVE`), severity (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`), and resolution notes (tracking `resolvedBy` and `resolvedAt`), and unlock locked users.
-*   **24-Hour Security Analytics:** Admin summary endpoint providing total, successful, failed, and blocked login counts, open threats, currently locked accounts, hourly timelines, and top 10 offending IPs.
+*   **Built-in Web Operations Dashboard (`/`):** Embedded static web UI (`index.html`, `styles.css`, `app.js`) with one-click **Interactive Live Demo** mode, sign-in/registration, role-aware navigation, 24-hour login activity chart, top offending IPs, **real-time SSE event stream**, filterable/paginated access logs with **CSV export**, interactive threat triage with **AI/heuristic incident summary**, and user lock/unlock controls.
+*   **Stateless JWT + Refresh Token Lifecycle & RBAC:** BCrypt password hashing, JJWT `0.12.6` HMAC-SHA256 access tokens carrying `tokenVersion` claims (`USER`, `ADMIN`), rotating opaque refresh tokens stored as SHA-256 hashes, instant session invalidation on logout or account lock, and method-level `@PreAuthorize` enforcement.
+*   **Proxy-Aware Sliding-Window Brute-Force & Rate-Limit Defense:** `server.forward-headers-strategy=framework` resolves real client IPs behind reverse proxies; **Bucket4j** token-bucket rate limiting protects `/api/auth/**` (`429 Too Many Requests` + `Retry-After`); transactional pessimistic-locked brute-force detection locks an account and creates a `HIGH`-severity `ThreatAlert` after 3 failed login attempts within 5 minutes.
+*   **Versioned Schema & Real PostgreSQL Testing:** **Flyway** migrations (`V1__init.sql`, `V2__refresh_tokens_and_token_version.sql`) with `ddl-auto=validate`, plus **Testcontainers** (`PostgreSQLContainer`) integration tests alongside fast H2 tests.
+*   **Observability & Async Alerting:** `X-Request-Id` MDC correlation IDs across logs and JSON `ErrorResponse`s, structured ECS JSON console logging in `prod` profile, **Micrometer + Prometheus** metrics (`/actuator/prometheus`), and async webhook notifications (`APP_ALERT_WEBHOOK_URL`) on `HIGH`/`CRITICAL` threats.
 *   **API Documentation & Health Checks:** Interactive OpenAPI 3.0 / Swagger UI at `/swagger-ui.html` and Spring Boot Actuator health endpoint at `/actuator/health`.
 *   **CI/CD & Container Publishing:** Automated Maven verification (`SecurityMonitor CI`) and GitHub Container Registry publishing (`ghcr.io/harshitkmr03/securitymonitor:latest`) via GitHub Actions.
 
@@ -74,15 +73,21 @@ graph TD
 | Public | `GET /`, `/index.html`, `/styles.css`, `/app.js` | Built-in Security Monitor web dashboard (`/` redirects to `/index.html`) |
 | Public | `GET /swagger-ui.html`, `/swagger-ui/**`, `/v3/api-docs/**` | Interactive OpenAPI / Swagger UI documentation |
 | Public | `GET /actuator/health` | Application health status (`show-details=never`) |
+| `ADMIN` | `GET /actuator/prometheus`, `/actuator/metrics` | Prometheus scrape endpoint & JVM/security metrics |
 | Public | `POST /api/auth/register` | Register a new `USER` account |
-| Public | `POST /api/auth/login` | Authenticate and receive a JWT token |
-| `USER` | `GET /api/my/logs` | View paginated personal access logs (filterable by `status`, `ipAddress`, `from`, `to`) |
-| `ADMIN` | `GET /api/logs` | View all paginated access logs (filterable by `status`, `ipAddress`, `userId`, `from`, `to`) |
+| Public | `POST /api/auth/login` | Authenticate and receive access + refresh tokens |
+| Public | `POST /api/auth/refresh` | Rotate a refresh token for a new token pair |
+| Public | `POST /api/auth/logout` | Revoke refresh token and bump user `tokenVersion` |
+| Public | `GET /api/auth/demo/status`, `POST /api/auth/demo/login` | Check demo status and sign in as seeded demo `USER`/`ADMIN` (when `APP_DEMO_SEED=true`) |
+| `USER` / `ADMIN` | `GET /api/my/logs` | View paginated personal access logs (filterable by `status`, `ipAddress`, `from`, `to`) |
+| `ADMIN` | `GET /api/logs`, `GET /api/logs/export` | View paginated access logs or export filtered logs as CSV |
 | `ADMIN` | `GET /api/threats` | List paginated threat alerts ordered by newest first |
 | `ADMIN` | `PATCH /api/threats/{id}` | Triage/resolve a threat alert (`status`, `severity`, `resolutionNotes`) |
+| `ADMIN` | `POST /api/threats/{id}/summary` | Generate heuristic or LLM-enriched incident summary & remediation guidance |
 | `ADMIN` | `GET /api/admin/users` | List paginated user accounts and lock statuses |
-| `ADMIN` | `POST /api/admin/users/{id}/unlock` | Unlock a locked user account |
+| `ADMIN` | `POST /api/admin/users/{id}/lock`, `.../unlock` | Lock (revoking active sessions) or unlock a user account |
 | `ADMIN` | `GET /api/analytics/summary` | 24-hour login totals, hourly timeline, open threats, locked count, top offending IPs |
+| `ADMIN` | `GET /api/stream/events` | Real-time SSE stream of `access-log`, `threat-alert`, and `threat-updated` events |
 
 ---
 
@@ -174,7 +179,12 @@ The repository includes a Render Blueprint ([`render.yaml`](render.yaml)) for de
 | `APP_ADMIN_PASSWORD` | *(unset)* | Optional bootstrap `ADMIN` password |
 | `BRUTEFORCE_MAX_ATTEMPTS` | `3` | Failed attempts allowed within the window before locking the account |
 | `BRUTEFORCE_WINDOW_MINUTES` | `5` | Sliding-window duration in minutes for counting failed logins |
-| `APP_CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://localhost:5173` | Comma-separated allowed CORS origins |
+| `APP_DEMO_SEED` | `false` | Seed demo users, 24h logs, and threat alerts and enable one-click demo login |
+| `APP_RATELIMIT_ENABLED` | `true` | Enable Bucket4j IP rate limiting on `/api/auth/login`, `/register`, `/refresh` |
+| `APP_RATELIMIT_CAPACITY` | `20` | Max auth requests per IP per refill window |
+| `APP_ALERT_WEBHOOK_URL` | *(unset)* | Optional Slack/Discord-compatible webhook URL for `HIGH`/`CRITICAL` threats |
+| `OPENAI_API_KEY` | *(unset)* | Optional OpenAI-compatible key for `/api/threats/{id}/summary` LLM enrichment |
+| `APP_CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://localhost:5173,https://securitymonitor.harshitkumar.in` | Comma-separated allowed CORS origins |
 
 ---
 

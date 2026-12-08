@@ -1,7 +1,11 @@
 package com.harshit.securitymonitor.controller;
 
+import com.harshit.securitymonitor.dto.AuthDtos.ThreatSummaryResponse;
 import com.harshit.securitymonitor.entity.ThreatAlert;
+import com.harshit.securitymonitor.service.ThreatAnalysisService;
 import com.harshit.securitymonitor.service.ThreatService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import org.springframework.data.domain.Page;
@@ -19,9 +23,11 @@ import org.springframework.web.bind.annotation.*;
 public class ThreatController {
 
     private final ThreatService threatService;
+    private final ThreatAnalysisService threatAnalysisService;
 
-    public ThreatController(ThreatService threatService) {
+    public ThreatController(ThreatService threatService, ThreatAnalysisService threatAnalysisService) {
         this.threatService = threatService;
+        this.threatAnalysisService = threatAnalysisService;
     }
 
     @GetMapping
@@ -36,6 +42,13 @@ public class ThreatController {
             @Valid @RequestBody ThreatUpdateRequest request,
             Authentication authentication) {
         return ResponseEntity.ok(threatService.updateThreat(id, request, authentication.getName()));
+    }
+
+    @PostMapping("/{id}/summary")
+    @Operation(summary = "Generate incident risk summary and remediation guidance for a threat alert",
+            security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<ThreatSummaryResponse> summarizeThreat(@PathVariable Integer id) {
+        return ResponseEntity.ok(threatAnalysisService.analyzeThreat(id));
     }
 
     public record ThreatUpdateRequest(

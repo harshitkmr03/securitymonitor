@@ -4,8 +4,10 @@ import com.harshit.securitymonitor.config.DatabaseUrl;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.scheduling.annotation.EnableAsync;
 
 @SpringBootApplication
+@EnableAsync
 @ComponentScan("com.harshit.securitymonitor")
 public class SecuritymonitorApplication {
 
